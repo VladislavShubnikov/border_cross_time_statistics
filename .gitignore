@@ -1,0 +1,11 @@
+syntax: glob
+Thumbs.db
+*.session
+*.session-journal
+*.pyc
+*.bak
+.idea/
+.mypy_cache/
+.ruff_cache/
+.doxygen/
+

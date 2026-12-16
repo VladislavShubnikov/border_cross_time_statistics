@@ -1,0 +1,326 @@
+[
+    {
+        "date": "2026-05-20",
+        "direction": "BY-PL",
+        "med_cross_time": 416,
+        "max_cross_time": 497
+    },
+    {
+        "date": "2026-05-21",
+        "direction": "BY-PL",
+        "med_cross_time": 425,
+        "max_cross_time": 505
+    },
+    {
+        "date": "2026-05-21",
+        "direction": "PL-BY",
+        "med_cross_time": 360,
+        "max_cross_time": 360
+    },
+    {
+        "date": "2026-05-22",
+        "direction": "BY-LT",
+        "med_cross_time": 90,
+        "max_cross_time": 90
+    },
+    {
+        "date": "2026-05-22",
+        "direction": "BY-PL",
+        "med_cross_time": 360,
+        "max_cross_time": 510
+    },
+    {
+        "date": "2026-05-22",
+        "direction": "PL-BY",
+        "med_cross_time": 320,
+        "max_cross_time": 480
+    },
+    {
+        "date": "2026-05-23",
+        "direction": "BY-LT",
+        "med_cross_time": 85,
+        "max_cross_time": 85
+    },
+    {
+        "date": "2026-05-23",
+        "direction": "BY-PL",
+        "med_cross_time": 315,
+        "max_cross_time": 330
+    },
+    {
+        "date": "2026-05-23",
+        "direction": "PL-BY",
+        "med_cross_time": 230,
+        "max_cross_time": 300
+    },
+    {
+        "date": "2026-05-24",
+        "direction": "BY-LT",
+        "med_cross_time": 90,
+        "max_cross_time": 90
+    },
+    {
+        "date": "2026-05-24",
+        "direction": "BY-PL",
+        "med_cross_time": 255,
+        "max_cross_time": 501
+    },
+    {
+        "date": "2026-05-24",
+        "direction": "PL-BY",
+        "med_cross_time": 350,
+        "max_cross_time": 600
+    },
+    {
+        "date": "2026-05-25",
+        "direction": "BY-LT",
+        "med_cross_time": 142,
+        "max_cross_time": 150
+    },
+    {
+        "date": "2026-05-25",
+        "direction": "BY-PL",
+        "med_cross_time": 287,
+        "max_cross_time": 300
+    },
+    {
+        "date": "2026-05-25",
+        "direction": "PL-BY",
+        "med_cross_time": 420,
+        "max_cross_time": 515
+    },
+    {
+        "date": "2026-05-26",
+        "direction": "BY-LT",
+        "med_cross_time": 111,
+        "max_cross_time": 111
+    },
+    {
+        "date": "2026-05-26",
+        "direction": "BY-PL",
+        "med_cross_time": 150,
+        "max_cross_time": 360
+    },
+    {
+        "date": "2026-05-26",
+        "direction": "PL-BY",
+        "med_cross_time": 250,
+        "max_cross_time": 450
+    },
+    {
+        "date": "2026-05-27",
+        "direction": "BY-LT",
+        "med_cross_time": 220,
+        "max_cross_time": 220
+    },
+    {
+        "date": "2026-05-27",
+        "direction": "BY-PL",
+        "med_cross_time": 175,
+        "max_cross_time": 210
+    },
+    {
+        "date": "2026-05-27",
+        "direction": "LT-BY",
+        "med_cross_time": 226,
+        "max_cross_time": 226
+    },
+    {
+        "date": "2026-05-27",
+        "direction": "PL-BY",
+        "med_cross_time": 190,
+        "max_cross_time": 190
+    },
+    {
+        "date": "2026-05-28",
+        "direction": "BY-PL",
+        "med_cross_time": 327,
+        "max_cross_time": 720
+    },
+    {
+        "date": "2026-05-28",
+        "direction": "PL-BY",
+        "med_cross_time": 182,
+        "max_cross_time": 215
+    },
+    {
+        "date": "2026-05-29",
+        "direction": "BY-PL",
+        "med_cross_time": 300,
+        "max_cross_time": 385
+    },
+    {
+        "date": "2026-05-29",
+        "direction": "PL-BY",
+        "med_cross_time": 322,
+        "max_cross_time": 660
+    },
+    {
+        "date": "2026-05-30",
+        "direction": "BY-LT",
+        "med_cross_time": 230,
+        "max_cross_time": 230
+    },
+    {
+        "date": "2026-05-30",
+        "direction": "BY-PL",
+        "med_cross_time": 270,
+        "max_cross_time": 570
+    },
+    {
+        "date": "2026-05-30",
+        "direction": "LT-BY",
+        "med_cross_time": 133,
+        "max_cross_time": 133
+    },
+    {
+        "date": "2026-05-30",
+        "direction": "PL-BY",
+        "med_cross_time": 407,
+        "max_cross_time": 600
+    },
+    {
+        "date": "2026-05-31",
+        "direction": "BY-LT",
+        "med_cross_time": 162,
+        "max_cross_time": 162
+    },
+    {
+        "date": "2026-05-31",
+        "direction": "BY-PL",
+        "med_cross_time": 321,
+        "max_cross_time": 395
+    },
+    {
+        "date": "2026-05-31",
+        "direction": "PL-BY",
+        "med_cross_time": 391,
+        "max_cross_time": 570
+    },
+    {
+        "date": "2026-06-01",
+        "direction": "BY-LT",
+        "med_cross_time": 175,
+        "max_cross_time": 185
+    },
+    {
+        "date": "2026-06-01",
+        "direction": "BY-PL",
+        "med_cross_time": 360,
+        "max_cross_time": 720
+    },
+    {
+        "date": "2026-06-01",
+        "direction": "PL-BY",
+        "med_cross_time": 390,
+        "max_cross_time": 390
+    },
+    {
+        "date": "2026-06-02",
+        "direction": "BY-LT",
+        "med_cross_time": 110,
+        "max_cross_time": 110
+    },
+    {
+        "date": "2026-06-02",
+        "direction": "BY-PL",
+        "med_cross_time": 540,
+        "max_cross_time": 540
+    },
+    {
+        "date": "2026-06-02",
+        "direction": "PL-BY",
+        "med_cross_time": 240,
+        "max_cross_time": 240
+    },
+    {
+        "date": "2026-06-03",
+        "direction": "BY-PL",
+        "med_cross_time": 250,
+        "max_cross_time": 420
+    },
+    {
+        "date": "2026-06-03",
+        "direction": "LT-BY",
+        "med_cross_time": 136,
+        "max_cross_time": 136
+    },
+    {
+        "date": "2026-06-03",
+        "direction": "PL-BY",
+        "med_cross_time": 300,
+        "max_cross_time": 374
+    },
+    {
+        "date": "2026-06-04",
+        "direction": "BY-PL",
+        "med_cross_time": 246,
+        "max_cross_time": 360
+    },
+    {
+        "date": "2026-06-04",
+        "direction": "PL-BY",
+        "med_cross_time": 255,
+        "max_cross_time": 300
+    },
+    {
+        "date": "2026-06-05",
+        "direction": "BY-PL",
+        "med_cross_time": 870,
+        "max_cross_time": 870
+    },
+    {
+        "date": "2026-06-05",
+        "direction": "PL-BY",
+        "med_cross_time": 639,
+        "max_cross_time": 745
+    },
+    {
+        "date": "2026-06-06",
+        "direction": "BY-PL",
+        "med_cross_time": 361,
+        "max_cross_time": 577
+    },
+    {
+        "date": "2026-06-06",
+        "direction": "PL-BY",
+        "med_cross_time": 192,
+        "max_cross_time": 230
+    },
+    {
+        "date": "2026-06-07",
+        "direction": "BY-PL",
+        "med_cross_time": 425,
+        "max_cross_time": 670
+    },
+    {
+        "date": "2026-06-07",
+        "direction": "PL-BY",
+        "med_cross_time": 240,
+        "max_cross_time": 600
+    },
+    {
+        "date": "2026-06-08",
+        "direction": "BY-LT",
+        "med_cross_time": 100,
+        "max_cross_time": 100
+    },
+    {
+        "date": "2026-06-08",
+        "direction": "BY-PL",
+        "med_cross_time": 390,
+        "max_cross_time": 480
+    },
+    {
+        "date": "2026-06-08",
+        "direction": "PL-BY",
+        "med_cross_time": 237,
+        "max_cross_time": 325
+    },
+    {
+        "date": "2026-06-09",
+        "direction": "BY-PL",
+        "med_cross_time": 482,
+        "max_cross_time": 610
+    }
+]

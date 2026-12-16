@@ -1,0 +1,10 @@
+[[tool.mypy.overrides]]
+module = [
+    "natasha.*",
+    "pymorphy3.*",
+    "telethon.*",
+]
+ignore_missing_imports = true
+
+[tool.ruff.lint]
+external = ["E402"]
