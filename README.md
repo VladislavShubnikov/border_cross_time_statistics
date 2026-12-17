@@ -1,4 +1,7 @@
-# RAG to retrieve border cross time statistics from the TG channel.
+# Border Crossing Time Predictor.
+
+Predict land border crossing times using real traveler reports, 
+Retrieval-Augmented Generation (RAG), and locally running Large Language Models (LLMs).
 
 ![Python 3.10](https://img.shields.io/badge/python-3.10-blue)
 ![Pydantic](https://img.shields.io/badge/pydantic-1&logo=pydantic)
@@ -13,290 +16,432 @@
 
 ## Contents
 
-*    [Project description](#project-description)
-*    [Sample results](#sample-results)
+*    [Overview](#overview)
+*    [Example results](#example-results)
 *    [Key features](#key-features)
-*    [Why this task is so complicated](#why-this-task-is-so-complicated)
-*    [Implementation details](#implementation-details)
-*    [How to run project](#how-to-run-project)
+*    [How it works](#how-it-works)
+     *    [Collect Telegram messages](#collect-telegram-messages)
+     *    [Find relevant reports](#find-relevant-reports)
+     *    [Extract crossing durations](#extract-crossing-durations)
+     *    [Generate statistics](#generate-statistics)
+     *    [Results visualization](#results-visualization)
+*    [Why is this problem challenging?](#why-is-this-problem-challenging)
+     *    [Different transportation types](#different-transportation-types)
+     *    [Incomplete reports](#incomplete-reports)
+     *    [Missing information](#missing-information)
+     *    [Delayed reports](#delayed-reports)
+     *    [Different time zones](#different-time-zones)
+     *    [Informal language and ambiguous expressions](#informal-language-and-ambiguous-expressions)
+*    [Technical implementation](#technical-implementation)
+     *    [Retrieval pipeline](#retrieval-pipeline)
+     *    [LLM-based extraction](#llm-based-extraction)
+     *    [Technology stack](#technology-stack)
+*    [Quick start](#quick-start)
+     *    [Prerequisites](#prerequisites)
+	 *    [Install Ollama models](#install-ollama-models)
+     *    [Configure Telegram API access](#configure-telegram-api-access)
+     *    [Download Telegram messages](#download-telegram-messages)
+     *    [Build daily statistics](#build-daily-statistics)
+     *    [Generate diagrams](#generate-diagrams)
 *    [Hardware requirements](#hardware-requirements)
-*    [Prerequisites](#prerequisites)
-*    [Functional tests](#functional-tests)
-*    [Syntax tests](#syntax-tests)
-*    [Things to improve](#things-to-improve)
+*    [Limitations and accuracy](#limitations-and-accuracy)
+*    [Roadmap](#roadmap)
+     *    [Statistical improvements](#statistical-improvements)
+     *    [Performance improvements](#performance-improvements)
+     *    [Additional analysis](#additional-analysis)
+*    [Testing](#testing)
+     *    [Functional tests](#functional-tests)
+     *    [Unit test coverage](#unit-test-coverage)
+	 *    [Code quality checks](#code-quality-checks)
+     *    [Documentation generation](#documentation-generation)
+	 *    [Quantity and quality results](#quantity-and-quality-results)
 *    [Project structure](#project-structure)
 *    [References](#references)
 
+## Overview
 
+Planning a bus or car trip across the Belarus–Poland or
+Belarus–Lithuania border? One of the biggest uncertainties
+is how long the border crossing will take.
 
-## Project description
+Official estimates and transportation company schedules
+rarely reflect the actual situation at border checkpoints.
+Meanwhile, travelers regularly share real-time crossing
+reports in Telegram channels, describing waiting times,
+border procedures, and completed journeys.
 
-Imagine you need to cross the land border between Poland and
-Belarus (by bus or car) - or perhaps travel in the opposite direction,
-or cross the border with Lithuania. How long will the crossing take?
-Bus operator's websites provide very rough estimates.
-How can you get a more accurate prediction of the crossing time
-for a specific date? One approach is to download posts from 
-Telegram channels dedicated to that particular border crossing 
-and use an LLM (Large Language Model) to extract reports with
-crossing time and build daily statistics.
+**Border Crossing Time Predictor** turns these unstructured
+traveler reports into useful historical statistics.
 
-This project:
-1. Download post messages from special TG channel, 
-related to the border cross time reports (in very unstructured text representation).
-2. Select messages related to the border cross time reports,
-using RAG and tricky text scoring.
-3. Collect daily statistics about border crossing time for several borders,
-using local LLM (via Ollama interface)
-4. Render statistics in the form of a diagram.
+The project combines semantic search, text analysis, 
+and locally running LLMs to automatically identify relevant 
+Telegram messages, extract border crossing durations, 
+and generate daily statistics.
 
-Typical use case: 
-select desired date range, for example, 20 dec - 10 jan 2026.
-Download messages from the same days in the previous year (2025).
-Build statistics. Predict your upcoming travel time using these statistics.
+Use historical data from the same dates in previous years 
+to get an approximate estimate of what to expect on your upcoming journey.
 
-Important note:
-This is a very approximate approach to predicting your future border crossing time, due to:
-1. Extracted data can be non-complete (not everybody write report).
-2. Previous-year statistics can be dramatically different in a comparison with the current year.
-3. This solution can't guarantee 100% statistics calculation accuracy.
+**Potential audience**
 
-## Sample results
+The project has three target audiences:
+- Travelers: they want to get a more realistic idea of how long it takes to cross the border.
+- Developers / AI enthusiasts: they want to see how to apply embeddings, RAG, and small, local LLMs to process unstructured text.
+- Data engineers: A detailed research of cross-border processes and the development of more 
+granular statistics. For example, the distribution of bus operators across all reports, 
+or an analysis of the correlation between the number of 
+vehicles in a queue and the time required to cross the border.
+
+## Example results
 
 Final statistics has following diagram representation:
+
 ![Border cross statistics Poland - Belarus](data/data_renders/render_bus_2025-12-10_PL-BY.png)
+
+
 ![Border cross statistics Belarus - Poland](data/data_renders/render_bus_2025-12-10_BY-PL.png)
+
+The diagrams show aggregated border crossing times extracted from real traveler reports.
 
 ## Key features
 
-- Designed strictly for Belarus - Poland and Belarus - Lithuanian land border crossing reports.
-- Uses only local LLM. No cloud services needed! No expenses required! No pay subscriptions!
-- No need to have expensive hardware. Can be run on the mass market computer with 16Gb memory and NVidia video card.
 
-## Why this task is so complicated
-
-Unlike financial-bound text extraction tasks, here, we have poorly structured
-input text data. Better to say: completely free-form, absolutely unstructured text input.
-Source text data was grabbed from border-cross-related chats in a very free form.
-Extraction difficulties are multiplied by using the Russian language, where you can write
-the verb "go" in 25+ forms, for example. Source text data has huge variations
-in grammar, structure, pattern, and meaning. Also, a lot of posts have unrelated
-meaning (like, "can i join your ride in xxx.xx.xx?",
-"hello, wish good luck in border crossing", etc.) which should be filtered out
-on the preliminary processing stage.
-
-Minimum list of source-data-related difficulties:
-
-1. Border crossing reports are mixed from the transportation perspective:
-   some of them are bus-related, but most of them are private-car-related.
-   Why this is important: private cars have separated queues and border crossing time
-   can be different from bus-based cross-bording time.
-   Usually, for bus-related reports, users mention source and destination
-   city for their travel. But there are a lot of exceptions in raw data.
-   Car-related posts can be detected by the words "x-ray scanning", but this is
-   not a complete correct condition.
-
-   This solution has the functionality to filter out only bus-related reports
-   and all reports. Of course, this task can't be done with 100% assurance:
-   people can write car-related reports in the same form as bus-related report.
-
-2. Some posts are in the non-finished form. For example: we have arrived at
-   the border at xx:xx, and still waiting.
-
-   This solution can detect lack of required data and ignore such posts.
-
-3. Some posts have non-complete data, which can't be used for final statistics:
-   "All border crossing time is 7 hours". Here there is no information about
-   particular border, and direction of crossing.
-
-   This solution can detect this kind of non-completeness.
-
-4. A lot of posts have references to some date before. This is very typical:
-   people can write border cross reports a few days later than their actual
-   date.
-
-   This is not done.
-
-5. Sometimes information can be extracted from several posts, which should be
-   consider like dialog. For example:
-   post: Who knows how much time to cross the border today?
-   answer in several posts later: 6 hours.
-
-   This is not done.
-
-6. Some reports have time events connected to the different time zones.
-   Time zones are extracted with time values, and used in the time difference
-   calculations.
-
-## Implementation details
-
-- No vector database is used: the first stage of related posts selection by embeddings
-  require processing not more than 100 000 texts, so vector database usage here
-  is redundant.
-- Minimum embedding similarity score (0.56) was defined by experiment, please
-  see `post_embeddinigs.py` for more details.
-- Top 40 posts are selected by embedding comparison. Please, see `analyzer.py`
-  for more details.
-- Strong-related (by border-crossing theme) posts are selected from posts set, received in the previous step
-  using text scoring. Please, see `text_scoring.py` for implementation details.
-- Final narrowing is performed with the simple keyword search technique,
-  please, see function `get_bus_related_posts`.
-- Each post in the list from the previous step is passed into the LLM time retrieval algorithm:
-  1) Try to find explicit border cross time mentions (Ollama call is used)
-  2) If not found, try to extract start and end cross bording time (Ollama call is used)
-  3) Calculate the number of minutes between the start and end time, using post date and 
-     time zone information, retrieved from post text.
+- Real-world data: Uses traveler reports collected from Telegram channels rather than official schedule estimates.
+- RAG-powered retrieval: Semantic search helps identify relevant messages in large collections of unstructured text.
+- LLM-based extraction: Automatically extracts crossing durations from free-form Russian-language reports.
+- Local AI processing: Uses Ollama and locally running models. No cloud AI APIs or paid LLM subscriptions are required.
+- Historical statistics: Builds daily statistics for selected dates using reports from previous years.
+- Bus and car reports: Supports filtering bus-related reports or analyzing all available crossing reports.
+- Time zone awareness: Handles timestamps reported in different time zones when calculating crossing durations.
+- Lightweight infrastructure: No vector database or expensive server infrastructure is required.
 
 
-## How to run project
+## How it works
 
-Stages to build border statistics:
+The processing pipeline has following stages:
 
-1. Download raw posts from TG channel:
+![Processing pipelie](doc/images/01_pipeline.png)
+
+
+### Collect Telegram messages
+
+Download messages from Telegram channels containing traveler reports.
+
+The source data is highly unstructured: travelers use different 
+writing styles, abbreviations, informal expressions, and inconsistent timestamp formats.
+
+### Find relevant reports
+
+Not every Telegram message contains useful information.
+
+The retrieval pipeline combines several techniques:
+- Embedding-based semantic search.
+- Text relevance scoring.
+- Keyword-based filtering.
+
+This reduces the number of messages that need expensive LLM processing.
+
+### Extract crossing durations
+
+Each candidate message is processed by a local LLM using Ollama.
+
+The extraction algorithm follows two approaches:
+- Look for an explicitly reported border crossing duration.
+- If no explicit duration is found, identify the beginning and end of the crossing process and calculate the elapsed time.
+
+Time zone information is taken into account when calculating durations.
+
+### Generate statistics
+
+Successfully extracted durations are aggregated into daily statistics for each crossing direction.
+
+### Results visualization
+
+The resulting data can be visualized as diagrams to help travelers understand historical crossing patterns.
+
+
+## Why is this problem challenging?
+
+Extracting structured information from financial documents or 
+standardized reports is relatively straightforward. 
+Traveler messages are a completely different story.
+
+The source data consists of informal, free-form Russian
+text with almost no consistent structure.
+
+Here are some of the challenges addressed by this project.
+
+### Different transportation types
+
+Bus and private car travelers often use different queues and may experience significantly different crossing times.
+
+The project supports two analysis modes:
+- Bus-related reports only.
+- All available reports.
+
+However, transportation type cannot always be identified with complete certainty.
+
+### Incomplete reports
+
+Some messages describe an ongoing journey rather than a completed border crossing.
+
+For example:
+`Arrived at the border at 14:30. Still waiting in the queue.`
+
+Such messages do not provide a complete crossing duration and must be excluded from final statistics.
+
+### Missing information
+
+A report might contain a total duration without specifying the border crossing point or direction.
+
+For example:
+`The entire border crossing took 7 hours.`
+
+Without sufficient contextual information, such a report cannot be reliably assigned to a particular direction.
+
+
+### Delayed reports
+
+Travelers sometimes publish their reports several days after the actual journey.
+Identifying the real travel date requires additional contextual analysis.
+This functionality is not implemented yet.
+
+### Different time zones
+
+Border crossing reports may contain timestamps in Belarusian, Polish, or Lithuanian local time.
+
+The extraction algorithm identifies time zone information and uses it when calculating elapsed time.
+
+This is particularly important when a journey crosses midnight or when timestamps are reported using different local times.
+
+### Informal language and ambiguous expressions
+
+The same event can be described in dozens of different ways.
+
+Messages may contain abbreviations, grammatical errors, incomplete sentences, or references to events described in previous messages.
+
+This is why a combination of semantic retrieval, text scoring,
+and LLM-based extraction is used instead of relying exclusively on regular expressions.
+
+
+## Technical implementation
+
+The project uses a lightweight retrieval pipeline without a dedicated vector database.
+
+### Retrieval pipeline
+
+1. Generate embeddings for Telegram messages.
+2. Select the most relevant messages using embedding similarity.
+3. Apply text relevance scoring to identify strongly related reports.
+4. Perform keyword-based filtering to narrow down the candidate set.
+5. Pass the remaining messages to the local LLM.
+
+Implementation details:
+- Maximum embedding similarity filtering threshold: 0.56 (experimentally determined).
+- Up to 40 top-ranked messages are selected during embedding-based retrieval.
+- Text scoring and keyword filtering provide additional precision.
+- No vector database is required for the current dataset size (up to approximately 100,000 messages).
+
+### LLM-based extraction
+
+The extraction algorithm uses Ollama with the `qwen3:4b` model.
+
+The processing strategy prioritizes explicit duration mentions. 
+If no explicit duration is available, the algorithm attempts to extract start and end timestamps.
+
+This approach reduces unnecessary calculations and makes it
+possible to process a wide variety of informal report formats.
+
+### Technology stack
+
+| Component            | Technology/Description    |
+| -------------------- | ------------------------- |
+| Programming language | Python 3.10+              |
+| LLM runtime          | Ollama                    |
+| Language model       | qwen3:4b                  |
+| Embedding model      | qwen3-embedding:0.6bb     |
+| Data validator       | Pydantic                  |
+| Semantic retrieval   | Text embeddings           |
+| Visualization        | Python plotting libraries |
+| Testing              | pytest                    |
+
+## Quick start
+
+### Prerequisites
+
+Before running the project, make sure you have:
+- Python 3.10 or higher.
+- Ollama installed and running.
+- At least 16 GB of system RAM.
+- An NVIDIA GPU with at least 6 GB of VRAM.
+- Telegram API credentials.
+
+
+### Install Ollama models
+
+Download and install Ollama.
+
+Pull the required models:
+```
+ollama pull qwen3:4b
+ollama pull qwen3-embedding:0.6b
+```
+
+### Configure Telegram API access
+
+Obtain your Telegram API credentials and configure the following environment variables:
+
+`TG_API_ID` = your_api_id
+`TG_API_HASH` = your_api_hash
+
+See `tg_scanner.py` for additional configuration details.
+
+### Download Telegram messages
+
+Download messages for the required date range (please, replace dates range to your own planning dates):
 
 ```
 python tg_scanner.py --start 2026-12-01 --end 2026-12-14
 ```
 
-2. Build daily statistics from raw posts:
+### Build daily statistics
+
+Generate border crossing statistics:
 
 ```
 python build_day_stat.py --start 2026-12-10 --transport bus
 ```
 
-3. Create render images with statistics:
+### Generate diagrams
 
+Render the resulting statistics:
 ```
 python day_stat_render.py --analyze 2026-12-01 --transport bus --start 2026-12-01 --end 2026-12-14
 ```
 
-
 ## Hardware requirements
 
-It is important to run the project on the computer with
-the following capabilities:
-- Memory 16GB or more.
-- Video card, compatible with NVidia, with 6GB video memory or more.
+The project is designed to run on a regular desktop computer without dedicated AI infrastructure.
 
-Why these requirements are important: under the hood, the project invokes 
-LLM functionality, which is better to run on a more or less powerful PC.
-Otherwise, model inference performance time can be increased dramatically.
+Recommended minimum configuration:
 
-## Prerequisites
+| Component      | Requirement    |
+| -------------- | -------------- |
+| System memory  | 16 GB RAM      |
+| GPU            | NVidia card    |
+| GPU memory     | 6 GB VRAM      |
 
-- Python 3.10 or higher.
-- Ollama server, installed on computer.
-- Download the following ollama models: `qwen3:4b`, `qwen3-embedding:0.6b`.
-- Has Telegram API id and hash string. Please, see `tg_scanner.py` for more details.
-  Setup OS environmet variables: TG_API_ID, TG_API_HASH.
+These requirements are primarily determined by local LLM inference. 
+More powerful hardware can significantly reduce processing time.
 
 
-## Functional tests
+## Limitations and accuracy
 
-Main data extraction functionality test can be run with:
+Important: This project provides approximate historical estimates, not guaranteed predictions of future border crossing times.
+
+There are several reasons for this:
+- Incomplete source data: Not every traveler publishes a crossing report.
+- Extraction errors: Informal messages can be ambiguous, and LLM-based extraction is not guaranteed to be correct.
+- Changing border conditions: Historical statistics may become irrelevant when checkpoint regulations, political circumstances, or traffic patterns change.
+- Limited historical coverage: The current approach primarily focuses on data from the corresponding dates in the previous year.
+- Sample bias: Telegram reports represent only a subset of travelers and may not reflect the overall traffic situation.
+
+**Responsibility**
+
+Use the resulting statistics as an additional planning reference, not as a guarantee of actual travel time.
+The results provided by this application cannot be used as reliable data for planning a border crossing. 
+Neither the application nor its developer assumes any responsibility 
+for your use of the results generated by this application.
+
+**Telegram data usage note**
+
+The application downloads data from a Telegram channel without 
+including links to the authors of the messages or 
+other private information. 
+The Telethon 1.46.0 pythin package is used for the download process.
+
+## Roadmap
+
+Potential directions for further development:
+
+### Statistical improvements
+
+- Generate statistics by time of day (00:00–06:00, 06:00–12:00, 12:00–18:00, 18:00–24:00).
+- Support historical data covering multiple years.
+- Separate statistics for Belarusian and Polish/Lithuanian border control procedures.
+- Support statistics for individual border checkpoints.
+- Improve handling of delayed reports and references to previous dates.
+- Extract information distributed across multiple Telegram messages and replies.
+- Optimize prompt / split into several calls in order to have more stable correct results for large set of tests.
+
+### Performance improvements
+
+- Optimize LLM inference time.
+- Introduce optional support for faster cloud-based LLM providers / heavy local models.
+
+### Additional analysis
+
+- Generate separate statistics for popular bus routes.
+- Improve identification of transportation types.
+- Improve detection and filtering of unreliable or incomplete reports.
+
+## Testing
+
+### Functional tests
+
+Run the border crossing extraction tests:
 ```
-pytest test_border_analyze.py -s
+python test_border_analyze.py
 ```
+The test suite includes many real-world text variations covering different message structures, grammar, and timestamp formats.
 
-This test uses many post texts to extract border cross time.
-There are large variations of texts (by structure, grammar, etc.) used in tests.
+### Unit test coverage
 
-Get unit-test coverage:
+Run:
 ```
 pytest --cov=. --cov-report=term-missing -s
 ```
 
-### Syntax tests
+### Code quality checks
 
-Project files can be tested like:
-- `flake8 analyzer.py`
-- `mypy analyzer.py`
-- `ruff check analyzer.py`
+The project supports several static analysis tools (for example):
+```
+flake8 analyzer.py
+mypy analyzer.py
+ruff check analyzer.py
+```
+On Windows, run:
 
-You can run `syntax_check.cmd` to check all files (Windows only).
+`syntax_check.cmd`
 
-Create doxygen auto documentation:
+### Documentation generation
 
-`doxygen doxygen.conf`
+Generate Doxygen documentation:
+```
+doxygen doxygen.conf
+```
 
-## Things to improve
+### Quantity and quality results
 
-Tasks, which can be considered to improve this solution.
+- There are about **500** text reports per day.
+- Text embeddings build time: **14** seconds / all reports per one day.
+- LLM data extraction time: **45** seconds / one report.
 
-**Functionality**
-
-- Create border crossing time statistics by part of the day (0-6, 6-12, 12-18, 18-24)
-  instead of statistics by whole day. This is important for "busy days" like days before
-  Christmas, NY, long weekends, official school vacations, etc.
-
-  Why not implemented in the draft version:
-  In most cases this is not required. Only for "heavy days" like ususal
-  holydays or special weekends situation on the border can be changed
-  dramatically during several hours.
-
-- Create border crossing statistics for 2-3 year behind the current date.
-
-  Why not implemented in the draft version:
-  Need a lot of scanning and detections. It can cost a week or so for
-  running extraction on such huge amount of data.
-  Other reason: the situation on the border is almost directly related to
-  the politics, which can change dramatically in a moment, so the "old"
-  experience can be not related to the current situation.
-
-- Separate statistics for cross on two sides of the border. There are a lot of cases,
-  when inspection on the Polish side of the border is significantly longer then 
-  on the Belarus side.
-
-  Why not implemented in the draft version:
-
-  Detection of these values can make extraction functionality more complicated and slow
-  as a result. Finally, the result digits can be used to select "fast route" and
-  it is not important which part of the border we have delays. Only the final
-  time of the border crossing is essential.
-  Main motivation: there are a lot of posts when people report in a very short style like:
-  "both border checkpoints are passed in 3 hours", so no particular parts details
-  are represented.
-
-- Separate statistics for known bus routes, for example: 
-  Vilnius - Minsk, Kaunas - Minsk. Such kinds of statistics can be valuable for
-  travelers, who plan exact bus route.
-
-  Why not implemented in the draft version:
-
-  Both mentioned buses routed crosses the border at the same point, and we actually collect
-  information related to the border point, not to a particular bus/car route.
-
-- Separate statistics for different border crossing points between the same countries.
-  For example, there are at least three border-cross points between Belarus and Poland:
-  Brest - Terespol, Berestovitsa - Bobrovniki, Bruzgi - Kuznitsa Belostotskaya
-
-  Why not implemented in the draft version:
-
-  Most of the buses are used at the same "popular" border crossing point, Brest - Terespol for
-  the example above. Separation will increase extraction function complexity. But can
-  be reasoned due to the ignoring of the non-related statistics (possible outliers).
-
-
-**Performance**
-
-- The most problematic parts of the solution are:
-  analyze_document / analyze_document_async calls, which uses relatively slow
-  ollama calls with the local model qwen3:4b.
-
-  Ways to improve:
-  - Use cheap but significantly faster cloud AI calls, like openAI, openRouter interfaces.
+Text scoring + keyword filtering reduce the number of input texts by a factor of 4.
+Bus-related keyword filtering reduces the previous set in 2-3 times.
+As a result, after RAG filtering, additional filtering shrinks 
+the initial number of texts by **10** times.
 
 ## Project structure
 
 ```
-root
-|-- data
-    |-- data_embeddings Post data: text and generated embeddings
-    |-- data_logs       Each successfully extracted time data, with source text, and LLM explanation
-    |-- data_posts      Raw posts data (texts), downloaded from TG channel
-    |-- data_renders    Folder where result diagram is rendered
-    |-- data_stat       Result daily statistcs on every border cross direction
-
+root/
+|
+|-- data/
+|   |-- data_embeddings/  # Message text and generated embeddings
+|   |-- data_logs/        # Extracted crossing times and LLM explanations
+|   |-- data_posts/       # Raw Telegram messages
+|   |-- data_renders/     # Generated statistics diagrams
+|   |-- data_stat/        # Aggregated daily statistics
 ```
 
 ## References
@@ -304,3 +449,8 @@ root
 1. [Download Ollama](https://ollama.com/download)
 2. [LangExtract project](https://github.com/google/langextract)
 3. [Prompt Patterns for Structured Data Extraction from Unstructured Text](https://www.cs.wm.edu/~dcschmidt/PDF/Prompt_Patterns_for_Structured_Data_Extraction_from_Unstructured_Text___Final.pdf)
+
+
+**Contributions, suggestions, and bug reports are welcome!**
+
+If you find this project useful, consider giving it a ⭐ on GitHub.

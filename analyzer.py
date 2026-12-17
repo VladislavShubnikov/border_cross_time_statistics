@@ -113,6 +113,9 @@ class Analyzer:
         if not os.path.exists(emb_file_name):
             return False
 
+        if not os.path.exists(posts_file_name):
+            return False
+
         # compare dates of files:
         # date(embeddings_file) > date(posts_file)
         file_emb = Path(emb_file_name)
