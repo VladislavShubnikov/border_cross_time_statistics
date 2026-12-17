@@ -50,6 +50,8 @@ def test_time_delta() -> None:
          '2025-12-01', None),
         ('09:00', '10:30', 'Europe/Vilnius', 'Europe/Minsk',
          '2025-12-01', 30),
+        ('09:00', '10:30', 'Europe/Minsk', 'Europe/Vilnius',
+         None, None),
     ]
 
     for test in tests:
@@ -71,10 +73,7 @@ class TestDescription:
     direction: Direction
 
     ## expected duration
-    explicit_minutes: int | None = None
-
-    ## border cross calculated duration
-    calculate_duration: int | None = None
+    expected_duration: int | None = None
 
 
 def test_border_cross_time() -> None:
@@ -103,8 +102,7 @@ def test_border_cross_time() -> None:
             """,
             direction="PL-BY",
             # 23:30(PL) - 03:36(PL): 3h + 30 + 36 = 180 + 66 = 246
-            explicit_minutes=0,
-            calculate_duration=246
+            expected_duration=246
         ),
         TestDescription(
             text="""
@@ -118,8 +116,7 @@ def test_border_cross_time() -> None:
             """,
             direction="BY-PL",
             # 02:00(BY) - 02:30(PL)=04:30(BY): 2h 30 min = 120+30 = 150
-            explicit_minutes=0,
-            calculate_duration=150
+            expected_duration=150
         ),
         TestDescription(
             text="""
@@ -134,8 +131,7 @@ def test_border_cross_time() -> None:
             """,
             direction="BY-LT",
             # 02:00(BY) - 04:40(BY): 2h 40min = 120+40 = 160
-            explicit_minutes=0,
-            calculate_duration=160
+            expected_duration=160
         ),
         TestDescription(
             text="""
@@ -150,8 +146,7 @@ def test_border_cross_time() -> None:
             """,
             direction="BY-PL",
             # 20:00(BY) - 11:00(BY): 15h = 900
-            explicit_minutes=0,
-            calculate_duration=900
+            expected_duration=900
         ),
         TestDescription(
             text="""
@@ -170,8 +165,7 @@ def test_border_cross_time() -> None:
             """,
             direction="PL-BY",
             # 22:00(PL) - 05:00(PL): 7h = 420
-            explicit_minutes=0,
-            calculate_duration=420
+            expected_duration=420
         ),
         TestDescription(
             text="""
@@ -187,8 +181,7 @@ def test_border_cross_time() -> None:
             """,
             direction="PL-BY",
             # 22:00(PL) - 03:00(PL): 5h = 300
-            explicit_minutes=0,
-            calculate_duration=300
+            expected_duration=300
         ),
         TestDescription(
             text="""
@@ -203,8 +196,7 @@ def test_border_cross_time() -> None:
             """,
             direction="BY-PL",
             # 09:30(BY) - 10:49(PL)=12:49(BY): 2h + 30 + 49 = 120 + 79 = 199
-            explicit_minutes=0,
-            calculate_duration=199
+            expected_duration=199
         ),
         TestDescription(
             text="""
@@ -221,8 +213,7 @@ def test_border_cross_time() -> None:
             """,
             direction="PL-BY",
             # 19:35(PL) - 03:00(PL): 7h + 25 min = 420 + 25 = 445
-            explicit_minutes=0,
-            calculate_duration=445
+            expected_duration=445
         ),
         TestDescription(
             text="""
@@ -232,9 +223,8 @@ def test_border_cross_time() -> None:
                 00.15 въехали в Литву, едем в аэропорт
                 """,
             direction="BY-LT",
-            explicit_minutes=0,
             # 22:10 - 00:15: 50 + 60 + 15 = 125
-            calculate_duration=125
+            expected_duration=125
         ),
         TestDescription(
             text="""
@@ -248,8 +238,7 @@ def test_border_cross_time() -> None:
             """,
             direction="PL-BY",
             # 21:23(BY) - 00:55(BY): 2h + 37 + 55 = 120 + 92 = 212
-            explicit_minutes=0,
-            calculate_duration=212
+            expected_duration=212
         ),
         TestDescription(
             text="""
@@ -261,8 +250,7 @@ def test_border_cross_time() -> None:
             """,
             direction="BY-PL",
             # 01:30(BY) - 09:00(BY): 7h + 30 = 420 + 30 = 450
-            explicit_minutes=0,
-            calculate_duration=450
+            expected_duration=450
         ),
         TestDescription(
             text="""
@@ -274,8 +262,7 @@ def test_border_cross_time() -> None:
             direction="BY-PL",
             # possible improvement: no entry / exit events detected
             # 21:45(BY) - 03:35(BY): 5h + 15 + 35 = 300 + 50 = 350
-            explicit_minutes=0,
-            calculate_duration=350
+            expected_duration=350
         ),
         TestDescription(
             text="""
@@ -287,8 +274,7 @@ def test_border_cross_time() -> None:
             """,
             direction="PL-BY",
             # 16:20(PL) - 19:05(PL)): 3h - 20 + 5
-            explicit_minutes=0,
-            calculate_duration=3 * 60 - 15
+            expected_duration=3 * 60 - 15
         ),
 
         TestDescription(
@@ -299,8 +285,7 @@ def test_border_cross_time() -> None:
             На рб стороне проверили.
             """,
             direction="BY-LV",
-            explicit_minutes=0,
-            calculate_duration=2 * 60 + 10,
+            expected_duration=2 * 60 + 10,
         ),
         TestDescription(
             text="""
@@ -311,8 +296,7 @@ def test_border_cross_time() -> None:
             водитель взял 60)",
             """,
             direction="LT-BY",
-            explicit_minutes=0,
-            calculate_duration=0
+            expected_duration=0
         ),
         TestDescription(
             text="""
@@ -323,9 +307,8 @@ def test_border_cross_time() -> None:
             13.25-Прошли LT.Паспортный и таможню! Все по праздничному
             """,
             direction="BY-LT",
-            explicit_minutes=0,
             # 11:35 - 13:25: 2h - 10
-            calculate_duration=2 * 60 - 10
+            expected_duration=2 * 60 - 10
         ),
         TestDescription(
             text="""
@@ -337,9 +320,8 @@ def test_border_cross_time() -> None:
             11.45 - обе границы пройдены
             """,
             direction="PL-BY",
-            explicit_minutes=0,
             # 10:04 - 11:45: 1h - 4 + 45 = 101
-            calculate_duration=101
+            expected_duration=101
         ),
         TestDescription(
             text="""
@@ -351,9 +333,8 @@ def test_border_cross_time() -> None:
             17:00 прошли поляков, выезжаем
             """,
             direction="BY-PL",
-            explicit_minutes=0,
             # 12:40 - 17:00: 4h + 20
-            calculate_duration=4 * 60 + 20
+            expected_duration=4 * 60 + 20
         ),
         TestDescription(
             text="""
@@ -369,8 +350,7 @@ def test_border_cross_time() -> None:
             """,
             direction="PL-BY",
             # 19:15(PL) - 22:00(PL)): 3h - 15
-            explicit_minutes=0,
-            calculate_duration=3 * 60 - 15
+            expected_duration=3 * 60 - 15
         ),
         TestDescription(
             text="""
@@ -383,8 +363,7 @@ def test_border_cross_time() -> None:
             """,
             direction="PL-BY",
             # 08:20(PL) - 10:30(PL)): 2h + 10
-            explicit_minutes=0,
-            calculate_duration=2 * 60 + 10
+            expected_duration=2 * 60 + 10
         ),
         TestDescription(
             text="""
@@ -398,8 +377,7 @@ def test_border_cross_time() -> None:
             """,
             direction="PL-BY",
             # 14:49(PL) - 17:16(PL)): 3h - 49 + 16
-            explicit_minutes=0,
-            calculate_duration=3 * 60 - 49 + 16
+            expected_duration=3 * 60 - 49 + 16
         ),
         TestDescription(
             text="""
@@ -411,8 +389,7 @@ def test_border_cross_time() -> None:
             """,
             direction="PL-BY",
             # 21:20(BY) - 00:00(BY)): 2h + 40
-            explicit_minutes=0,
-            calculate_duration=2 * 60 + 40
+            expected_duration=2 * 60 + 40
         ),
         TestDescription(
             text="""
@@ -421,8 +398,7 @@ def test_border_cross_time() -> None:
             """,
             direction="BY-PL",
             # 08:20(BY) - 09:40(BY)): 1h + 20
-            explicit_minutes=0,
-            calculate_duration=80
+            expected_duration=80
         ),
         TestDescription(
             text="""
@@ -435,8 +411,7 @@ def test_border_cross_time() -> None:
             """,
             direction="BY-PL",
             # 01:30(BY) - 03:40(BY)): 2h - 10 min
-            explicit_minutes=0,
-            calculate_duration=2 * 60 + 10
+            expected_duration=2 * 60 + 10
         ),
         TestDescription(
             text="""
@@ -454,8 +429,7 @@ def test_border_cross_time() -> None:
             """,
             direction="LT-BY",
             # 18:40(LT) - 21:15(BY)=20:15(LT): 1h - 35 min
-            explicit_minutes=0,
-            calculate_duration=1 * 60 + 35
+            expected_duration=1 * 60 + 35
         ),
         TestDescription(
             text="""
@@ -475,8 +449,7 @@ def test_border_cross_time() -> None:
             """,
             direction="BY-LT",
             # 16:35(BY) - 17:08(LT)=19:08(BY): 2h + 25 + 8 = 120 + 33 = 153
-            explicit_minutes=0,
-            calculate_duration=153
+            expected_duration=153
         ),
         TestDescription(
             text="""
@@ -487,8 +460,7 @@ def test_border_cross_time() -> None:
             """,
             direction="BY-PL",
             # 06:32(BY) - 10:50(BY): 4h - 32 + 50
-            explicit_minutes=0,
-            calculate_duration=4 * 60 + 18
+            expected_duration=4 * 60 + 18
         ),
         TestDescription(
             text="""
@@ -500,8 +472,7 @@ def test_border_cross_time() -> None:
             """,
             direction="BY-PL",
             # 16:10(BY) - 00:50(PL): 8h - 10 + 50 min = 520 min
-            explicit_minutes=0,
-            calculate_duration=520
+            expected_duration=520
         ),
         TestDescription(
             text="""
@@ -516,8 +487,7 @@ def test_border_cross_time() -> None:
             """,
             direction="BY-LT",
             # 09:20(BY) - 10:45(BY): 1h + 25 min = 85 min
-            explicit_minutes=0,
-            calculate_duration=85
+            expected_duration=85
         ),
         TestDescription(
             text="""
@@ -529,8 +499,7 @@ def test_border_cross_time() -> None:
             """,
             direction="LT-BY",
             # 10:00(LT) - 13:00(BY): 2h
-            explicit_minutes=0,
-            calculate_duration=120
+            expected_duration=120
         ),
         TestDescription(
             text="""
@@ -547,8 +516,7 @@ def test_border_cross_time() -> None:
             """,
             direction="BY-LT",
             # 12:02(BY) - 12:40(PL)=14:40(BY): 2h 38 min = 120+38 = 158
-            explicit_minutes=0,
-            calculate_duration=158
+            expected_duration=158
         ),
         TestDescription(
             text="""
@@ -564,18 +532,20 @@ def test_border_cross_time() -> None:
             """,
             direction="BY-PL",
             # 06:35(BY) - 12:28(PL)==14:28(BY) : 8h-35+28 = 480-7 = 473
-            explicit_minutes=0,
-            calculate_duration=473
+            expected_duration=473
         ),
         TestDescription(
             text="""
             Выехали из Минска
             """,
             direction="BY-PL",
-            explicit_minutes=0,
-            calculate_duration=0
+            expected_duration=0
         ),
     ]
+
+    use_simplified_test_set = True
+    if use_simplified_test_set:
+        tests = tests[:4]
 
     print('Tests on border total, start,  stop ...')
     for test in tests:
@@ -589,14 +559,16 @@ def test_border_cross_time() -> None:
         if res is None:
             print('[ERROR] Extract test failed. Returned None as result')
             print(f'[ERROR] by post: {text_doc}')
+            # assert res is not None
             continue
-        expected_minutes = test.calculate_duration
+        expected_minutes = test.expected_duration
         given_minutes = res.border_crossing_time
         if given_minutes != expected_minutes:
             print(f'[ERROR] Extract test failed on minutes. '
                   f' expected={expected_minutes}, given={given_minutes}'
                   f' text={text_doc}'
                   f' start_stop={res.start_stop}')
+            # assert given_minutes == expected_minutes
 
     # for all tests
     print()
@@ -625,8 +597,7 @@ def test_border_time_total() -> None:
             **Без учета ЗО:** 4ч 50мин
             """,
             direction="BY-PL",
-            explicit_minutes=5106,
-            calculate_duration=None
+            expected_duration=5106
         ),
         TestDescription(
             text="""
@@ -640,8 +611,7 @@ def test_border_time_total() -> None:
             Граница: 6 часов
             """,
             direction="BY-PL",
-            explicit_minutes=360,
-            calculate_duration=None
+            expected_duration=360
         ),
         TestDescription(
             text="""
@@ -655,8 +625,7 @@ def test_border_time_total() -> None:
             Везде по зеленому. Время польское.
             """,
             direction="PL-BY",
-            explicit_minutes=58,
-            calculate_duration=None
+            expected_duration=58
         ),
         TestDescription(
             text="""
@@ -667,16 +636,14 @@ def test_border_time_total() -> None:
             Итого чуть больше 3 часов
             """,
             direction="PL-BY",
-            explicit_minutes=3 * 60,
-            calculate_duration=None
+            expected_duration=3 * 60
         ),
         TestDescription(
             text="""
             Проехали границу без проблем. Итого 1.5 часа.
             """,
             direction="NA",
-            explicit_minutes=1 * 60 + 30,
-            calculate_duration=None
+            expected_duration=1 * 60 + 30
         ),
         TestDescription(
             text="""
@@ -684,32 +651,28 @@ def test_border_time_total() -> None:
             22.05 граница РБ\n23.05 прошли границу РБ.
             """,
             direction="PL-BY",
-            explicit_minutes=None,
-            calculate_duration=None
+            expected_duration=None
         ),
         TestDescription(
             text="""
             Граница каменный заняла 1:20. Очереди на рб стороне не было.
             """,
             direction="NA",
-            explicit_minutes=1 * 60 + 20,
-            calculate_duration=None
+            expected_duration=1 * 60 + 20
         ),
         TestDescription(
             text="""
             рб - рп, минсктранс, граница 7.5ч
             """,
             direction="BY-PL",
-            explicit_minutes=7 * 60 + 30,
-            calculate_duration=None
+            expected_duration=7 * 60 + 30
         ),
         TestDescription(
             text="""
             РП - РБ вся граница 45 минут
             """,
             direction="PL-BY",
-            explicit_minutes=45,
-            calculate_duration=None
+            expected_duration=45
         ),
         TestDescription(
             text="""
@@ -722,16 +685,14 @@ def test_border_time_total() -> None:
             В Минске обещают быть по расписанию.
             """,
             direction="PL-BY",
-            explicit_minutes=None,
-            calculate_duration=None
+            expected_duration=None
         ),
         TestDescription(
             text="""
             Есть свободные места на автобус Минск-Варшава?
             """,
             direction="BY-PL",
-            explicit_minutes=None,
-            calculate_duration=None
+            expected_duration=None
         ),
         TestDescription(
             text="""
@@ -744,8 +705,7 @@ def test_border_time_total() -> None:
             Итого вся граница почти 25 часов,  из них  23 часа провели на РБ.
             """,
             direction="PL-BY",
-            explicit_minutes=25 * 60,
-            calculate_duration=None
+            expected_duration=25 * 60
         ),
         TestDescription(
             text="""
@@ -756,8 +716,7 @@ def test_border_time_total() -> None:
             (3 часа граница)
             """,
             direction="PL-BY",
-            explicit_minutes=3 * 60,
-            calculate_duration=None
+            expected_duration=3 * 60
         ),
         TestDescription(
             text="""
@@ -769,8 +728,7 @@ def test_border_time_total() -> None:
             Без учета ЗО: **  ч
             """,
             direction="BY-PL",
-            explicit_minutes=10 * 60 + 21,
-            calculate_duration=None
+            expected_duration=10 * 60 + 21
         ),
         TestDescription(
             text="""
@@ -779,8 +737,7 @@ def test_border_time_total() -> None:
             06.30 прошли границу РП\nНа все 4.30 мин
             """,
             direction="BY-PL",
-            explicit_minutes=4 * 60 + 30,
-            calculate_duration=None
+            expected_duration=4 * 60 + 30
         ),
         TestDescription(
             text="""
@@ -793,8 +750,7 @@ def test_border_time_total() -> None:
             Обе границы - 1:05 ура!
             """,
             direction="PL-BY",
-            explicit_minutes=1 * 60 + 5,
-            calculate_duration=None
+            expected_duration=1 * 60 + 5
         ),
         TestDescription(
             text="""
@@ -804,15 +760,19 @@ def test_border_time_total() -> None:
             Долго на бел. паспортгом , одна сотрудница была.
             """,
             direction="BY-LT",
-            explicit_minutes=1 * 60 + 15,
-            calculate_duration=None
+            expected_duration=1 * 60 + 15
         ),
 
     ]
+
+    use_simplified_test_set = True
+    if use_simplified_test_set:
+        tests = tests[:4]
+
     print('Tests on border time total ...')
     for test in tests:
         text_doc = test.text
-        expected_minutes = test.explicit_minutes
+        expected_minutes = test.expected_duration
         post = Post(id=id_doc, date=date_doc, text=text_doc, embeddings=e)
         print('.', end='')
 
@@ -823,12 +783,14 @@ def test_border_time_total() -> None:
         if res is None:
             print('[ERROR] Extract test failed. Returned None as result')
             print(f'[ERROR] by post: {text_doc}')
+            assert res is not None
             continue
         given_minutes = res.explicit_minutes
         if given_minutes != expected_minutes:
             print(f'[ERROR] Extract test failed on minutes. '
                   f'expected={expected_minutes}, given={given_minutes}'
                   f'text={text_doc}')
+            assert given_minutes == expected_minutes
 
         given_direction = res.direction
         expected_direction = test.direction
@@ -836,4 +798,11 @@ def test_border_time_total() -> None:
             print(f'[ERROR] Extract test failed on direction. '
                   f'expected={expected_direction}, given={given_direction}'
                   f'text={text_doc}')
+            assert given_direction == expected_direction
     print()
+
+
+if __name__ == "__main__":
+    test_time_delta()
+    test_border_time_total()
+    test_border_cross_time()

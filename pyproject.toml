@@ -8,3 +8,6 @@ ignore_missing_imports = true
 
 [tool.ruff.lint]
 external = ["E402"]
+
+[tool.pytest.ini_options]
+addopts = "-s"

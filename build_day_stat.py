@@ -16,7 +16,7 @@ from posts_loader import load_posts
 from tg_scanner import valid_date
 
 
-def _calc_embeddings(posts: list[Post]) -> None:
+def calc_embeddings(posts: list[Post]) -> None:
     """!
     Calculate embeddings
     @param posts List of posts
@@ -85,7 +85,7 @@ def build_day_stat() -> None:
     if not analyzer.has_embeddings():
         compressed = True
         list_posts = load_posts(date_analyze, compressed)
-        _calc_embeddings(list_posts)
+        calc_embeddings(list_posts)
         analyzer.save_embeddings(list_posts)
         analyzer.load_embeddings()
     else:

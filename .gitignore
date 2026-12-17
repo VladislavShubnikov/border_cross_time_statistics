@@ -4,6 +4,7 @@ Thumbs.db
 *.session-journal
 *.pyc
 *.bak
+.coverage
 .idea/
 .mypy_cache/
 .ruff_cache/

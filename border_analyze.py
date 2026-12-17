@@ -54,9 +54,6 @@ def calculate_duration(
         t_start = time.fromisoformat(start_time)
         t_end = time.fromisoformat(end_time)
 
-        # Режим одинакового времени
-
-        # if start_timezone == "same" and end_timezone == "same":
         if start_timezone == end_timezone:
 
             start_minutes = t_start.hour * 60 + t_start.minute
@@ -64,13 +61,13 @@ def calculate_duration(
 
             duration = end_minutes - start_minutes
 
-            # Переход через полночь
+            # Cross midnight
             if duration < 0:
                 duration += 24 * 60
 
             return duration if duration > 0 else None
 
-        # Для учета часовых поясов необходима дата
+        # Need date
         if not start_date:
             return None
 

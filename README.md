@@ -1,5 +1,16 @@
 # RAG to retrieve border cross time statistics from the TG channel.
 
+![Python 3.10](https://img.shields.io/badge/python-3.10-blue)
+![Pydantic](https://img.shields.io/badge/pydantic-1&logo=pydantic)
+![License MIT](https://img.shields.io/badge/license-MIT-yellow)
+![Coverage 60](https://img.shields.io/badge/unit%20test%20coverage-60%25-brightgreen)
+![Last commit](https://img.shields.io/badge/last%20commit-december%202026-green)
+![Data mining](https://img.shields.io/badge/data%20mining-1?logo=semantic-release)
+![RAG](https://img.shields.io/badge/RAG-1?logo=semantic-release)
+![LLM](https://img.shields.io/badge/LLM-1?logo=semantic-release)
+![Ollama](https://img.shields.io/badge/Ollama-1?logo=ollama)
+![Qwen](https://img.shields.io/badge/qwen3-blue)
+
 ## Contents
 
 *    [Project description](#project-description)
@@ -182,13 +193,18 @@ Otherwise, model inference performance time can be increased dramatically.
 
 ## Functional tests
 
-Main data extraction functionality test can be run:
+Main data extraction functionality test can be run with:
 ```
-python test_extract.py
+pytest test_border_analyze.py -s
 ```
 
 This test uses many post texts to extract border cross time.
 There are large variations of texts (by structure, grammar, etc.) used in tests.
+
+Get unit-test coverage:
+```
+pytest --cov=. --cov-report=term-missing -s
+```
 
 ### Syntax tests
 
@@ -196,6 +212,8 @@ Project files can be tested like:
 - `flake8 analyzer.py`
 - `mypy analyzer.py`
 - `ruff check analyzer.py`
+
+You can run `syntax_check.cmd` to check all files (Windows only).
 
 Create doxygen auto documentation:
 

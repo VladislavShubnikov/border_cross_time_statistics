@@ -297,7 +297,7 @@ end_time — время достоверного завершения прохо
 
 Результат:
 - 19:35 → Europe/Minsk;
-- 21:00 → Europe/Minsk;
+- 21:00 → Europe/Warsaw;
 - 03:00 → Europe/Warsaw.
 
 

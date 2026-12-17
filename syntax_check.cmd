@@ -12,8 +12,10 @@ flake8 log_results.py
 flake8 post.py
 flake8 post_embeddings.py
 flake8 posts_loader.py
+flake8 test_analyzer.py
 flake8 test_border_analyze.py
-flake8 test_extract.py
+flake8 test_embeddings.py
+flake8 test_text_scoring.py
 flake8 text_scoring.py
 flake8 tg_scanner.py
 
@@ -29,8 +31,10 @@ mypy log_results.py
 mypy post.py
 mypy post_embeddings.py
 mypy posts_loader.py
+mypy test_analyzer.py
 mypy test_border_analyze.py
-mypy test_extract.py
+mypy test_embeddings.py
+mypy test_text_scoring.py
 mypy text_scoring.py
 mypy tg_scanner.py
 
@@ -46,7 +50,9 @@ ruff check log_results.py
 ruff check post.py
 ruff check post_embeddings.py
 ruff check posts_loader.py
+ruff check test_analyzer.py
 ruff check test_border_analyze.py
-ruff check test_extract.py
+ruff check test_embeddings.py
+ruff check test_text_scoring.py
 ruff check text_scoring.py
 ruff check tg_scanner.py

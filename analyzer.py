@@ -96,8 +96,11 @@ class Analyzer:
         @param id_post Identifier of post
         @return Index of post
         """
-        i = self.list_ids.index(id_post)
-        return i
+        try:
+            i = self.list_ids.index(id_post)
+            return i
+        except ValueError:
+            return -1
 
     def has_embeddings(self) -> bool:
         """!
