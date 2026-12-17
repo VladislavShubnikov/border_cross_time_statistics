@@ -449,7 +449,7 @@ root/
 1. [Download Ollama](https://ollama.com/download)
 2. [LangExtract project](https://github.com/google/langextract)
 3. [Prompt Patterns for Structured Data Extraction from Unstructured Text](https://www.cs.wm.edu/~dcschmidt/PDF/Prompt_Patterns_for_Structured_Data_Extraction_from_Unstructured_Text___Final.pdf)
-
+4. [Tglens - Telegram export analytics & chat](https://github.com/undeluro/tglens)
 
 **Contributions, suggestions, and bug reports are welcome!**
 
