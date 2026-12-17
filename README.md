@@ -20,6 +20,16 @@
 
 ## Project description
 
+Imagine you need to cross the land border between Poland and
+Belarus (by bus or car) - or perhaps travel in the opposite direction,
+or cross the border with Lithuania. How long will the crossing take?
+Bus operator's websites provide very rough estimates.
+How can you get a more accurate prediction of the crossing time
+for a specific date? One approach is to download posts from 
+Telegram channels dedicated to that particular border crossing 
+and use an LLM (Large Language Model) to extract reports with
+crossing time and build daily statistics.
+
 This project:
 1. Download post messages from special TG channel, 
 related to the border cross time reports (in very unstructured text representation).
@@ -188,6 +198,7 @@ Project files can be tested like:
 - `ruff check analyzer.py`
 
 Create doxygen auto documentation:
+
 `doxygen doxygen.conf`
 
 ## Things to improve
