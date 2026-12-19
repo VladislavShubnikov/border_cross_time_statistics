@@ -119,7 +119,7 @@ The diagrams show aggregated border crossing times extracted from real traveler 
 
 The processing pipeline has following stages:
 
-![Processing pipelie](doc/images/01_pipeline.png)
+![Processing pipelie](doc/images/01_border_crossing.png)
 
 
 ### Collect Telegram messages
