@@ -34,6 +34,7 @@ Retrieval-Augmented Generation (RAG), and locally running Large Language Models 
      *    [Informal language and ambiguous expressions](#informal-language-and-ambiguous-expressions)
 *    [Technical implementation](#technical-implementation)
      *    [Retrieval pipeline](#retrieval-pipeline)
+     *    [Why no reranker in the pipeline](#why-no-reranker-in-the-pipeline)
      *    [LLM-based extraction](#llm-based-extraction)
      *    [Technology stack](#technology-stack)
 *    [Quick start](#quick-start)
@@ -240,6 +241,19 @@ Implementation details:
 - Up to 40 top-ranked messages are selected during embedding-based retrieval.
 - Text scoring and keyword filtering provide additional precision.
 - No vector database is required for the current dataset size (up to approximately 100,000 messages).
+
+### Why no reranker in the pipeline
+
+Why isn't a reranker used - either instead of or in conjunction with
+text embedding similarity - to filter out messages that contain no
+information about border crossing times?
+Tests conducted on actual texts using
+the `ms-marco-MiniLM-L-12-v2` and `ms-marco-MultiBERT-L-12`
+models (via the `flashrank` framework) fail to isolate
+the relevant content; they lack the necessary "depth of contextual understanding."
+Consequently, such a filter would incorrectly classify any text
+even tangentially related to bus travel as "relevant" for
+the task of extracting information about border crossing times.
 
 ### LLM-based extraction
 
